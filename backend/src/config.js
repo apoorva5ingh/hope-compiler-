@@ -8,7 +8,7 @@ const production=e.NODE_ENV==='production';
 const origin = v => new URL(v).origin;
 const publicUrl=origin(e.PUBLIC_URL||e.RENDER_EXTERNAL_URL||'http://localhost:3001');
 const frontendUrl=origin(e.FRONTEND_URL||publicUrl);
-const jwtSecret=e.JWT_SECRET || ((!e.GITHUB_CLIENT_ID&&!e.GITHUB_CLIENT_SECRET)||!production?randomBytes(32).toString('hex'):'');
+const jwtSecret=e.JWT_SECRET || ((!e.GITHUB_CLIENT_ID&&!e.GITHUB_CLIENT_SECRET&&!e.GOOGLE_CLIENT_ID&&!e.GOOGLE_CLIENT_SECRET)||!production?randomBytes(32).toString('hex'):'');
 if(jwtSecret.length<32) throw new Error('JWT_SECRET must contain at least 32 characters');
 const encryptionKey=e.LEETCODE_ENCRYPTION_KEY||'';
 const allowSession=e.ALLOW_LEETCODE_SESSION==='true';
@@ -21,5 +21,5 @@ export const cfg={production,publicUrl,frontendUrl,jwtSecret,encryptionKey,allow
  origins:new Set([publicUrl,frontendUrl,...(e.CORS_ORIGINS||'').split(',').map(s=>s.trim()).filter(Boolean).map(origin)]),
  databaseUrl:e.DATABASE_URL,judgeUrl:(e.JUDGE0_URL||'https://judge0-ce.p.rapidapi.com').replace(/\/$/,''),
  rapidKey:e.JUDGE0_RAPIDAPI_KEY,rapidHost:e.JUDGE0_RAPIDAPI_HOST||'judge0-ce.p.rapidapi.com',judgeAuth:e.JUDGE0_AUTH_TOKEN,judgeUser:e.JUDGE0_USER_TOKEN,
- githubId:e.GITHUB_CLIENT_ID,githubSecret:e.GITHUB_CLIENT_SECRET,dailyLimit:integer(e.DAILY_RUN_LIMIT,100,1,100000),guestLimit:integer(e.GUEST_RUNS_PER_MINUTE,4,1,60)};
+ googleId:e.GOOGLE_CLIENT_ID,googleSecret:e.GOOGLE_CLIENT_SECRET,githubId:e.GITHUB_CLIENT_ID,githubSecret:e.GITHUB_CLIENT_SECRET,dailyLimit:integer(e.DAILY_RUN_LIMIT,100,1,100000),guestLimit:integer(e.GUEST_RUNS_PER_MINUTE,4,1,60)};
 export class HttpError extends Error {constructor(status,message){super(message);this.status=status;}}
