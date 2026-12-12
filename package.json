@@ -1,0 +1,28 @@
+{
+  "name": "hope-workspace",
+  "private": true,
+  "version": "1.0.0",
+  "description": "\u00a9 2026 Apoorva Deep Singh. All rights reserved. HOPE is original work created by Apoorva Deep Singh.",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=22.12 <25"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "start": "npm run start -w backend",
+    "lint": "eslint backend/src backend/test frontend/src frontend/vite.config.js",
+    "test": "npm test -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "9.2.1",
+    "eslint": "9.39.1",
+    "globals": "16.5.0",
+    "@eslint/js": "9.39.1",
+    "eslint-plugin-react": "7.37.5"
+  },
+  "type": "module"
+}
