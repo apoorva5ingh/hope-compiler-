@@ -15,3 +15,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+      - name: External service smoke test (public upstreams)
+        continue-on-error: true
+        timeout-minutes: 3
+        run: node scripts/practice-smoke.mjs
