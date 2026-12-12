@@ -12,7 +12,7 @@ import {cfg,HttpError} from './config.js';
 import {db,pool,init,reserveRun} from './db.js';
 import {engine,executorReady} from './executor.js';
 import {readUser,requireUser,startGithub,finishGithub,logout} from './auth.js';
-import {profile,problem,verifySession,seal,unseal} from './leetcode.js';
+import {profile,problem,daily,verifySession,seal,unseal} from './leetcode.js';
 import practice from './practice.js';
 const app=express();app.disable('x-powered-by');app.set('trust proxy',cfg.trustProxy);
 app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'"],styleSrc:["'self'","'unsafe-inline'"],fontSrc:["'self'","data:"],imgSrc:["'self'","data:",'https://avatars.githubusercontent.com'],workerSrc:["'self'","blob:"],connectSrc:["'self'"],upgradeInsecureRequests:cfg.production?[]:null}},crossOriginResourcePolicy:{policy:'same-origin'}}));
@@ -40,6 +40,7 @@ app.get('/api/auth/me',async(req,res)=>{if(!req.userId||!pool)return res.json({u
 app.get('/api/auth/github',limit(10),startGithub);app.get('/api/auth/github/callback',limit(10),finishGithub);app.post('/api/auth/logout',logout);
 app.delete('/api/auth/account',requireUser,async(req,res)=>{await db().query('DELETE FROM users WHERE id=$1',[req.userId]);logout(req,res);});
 app.get('/api/leetcode/profile/:username',limit(10),async(req,res)=>res.json(await profile(usernameSchema.parse(req.params.username))));
+app.get('/api/leetcode/daily',limit(12),async(_req,res)=>res.json(await daily()));
 app.get('/api/leetcode/problem/:slug',limit(10),async(req,res)=>res.json(await problem(slugSchema.parse(req.params.slug))));
 app.post('/api/auth/leetcode',requireUser,limit(5),async(req,res)=>{const {username,session}=z.object({username:usernameSchema,session:z.string().regex(/^[A-Za-z0-9._~%+=/-]{20,4096}$/).optional()}).strict().parse(req.body);if(session&&!cfg.allowSession)throw new HttpError(400,'Session-cookie linking is disabled. Use your public username.');const p=await profile(username);let secret=null;if(session){await verifySession(session,p.username);secret=seal(session);}await db().query('UPDATE users SET leetcode_username=$1,leetcode_secret=$2 WHERE id=$3',[p.username,secret,req.userId]);res.json({profile:p,verified:!!secret});});
 app.get('/api/auth/leetcode',requireUser,limit(10),async(req,res)=>{const row=(await db().query('SELECT leetcode_username,leetcode_secret FROM users WHERE id=$1',[req.userId])).rows[0];if(!row?.leetcode_username)throw new HttpError(404,'No LeetCode profile linked.');if(cfg.allowSession&&row.leetcode_secret)await verifySession(unseal(row.leetcode_secret),row.leetcode_username);res.json(await profile(row.leetcode_username));});

@@ -124,3 +124,6 @@ All rights reserved; see LICENSE. Apoorva Deep Singh can switch original HOPE co
 
 ## Editor-first hosted launch
 The main web service serves the built frontend on the same origin. Without PostgreSQL, Share uses a URL fragment rather than persistent short links; account history and OAuth require the database and credentials. The public Judge0 CE demo may be used only for capped evaluation, not a production SLA. Set EXECUTOR=rapidapi and JUDGE0_RAPIDAPI_KEY to enable your own subscribed service. No untrusted programs are executed on the web server.
+
+## Daily practice
+HOPE loads the UTC LeetCode daily challenge through the unofficial public GraphQL endpoint. Easy explanation is a rule-based wording aid, not an AI-generated solution; the original problem is available for precise conditions. Hints combine topic prompts and upstream public hints. Python and JavaScript can run ordinary function tests using JSON arguments; these are not official submissions. Public username profiles and practice attempts are saved locally, not authenticated LeetCode accounts. No passwords or session cookies are required.
